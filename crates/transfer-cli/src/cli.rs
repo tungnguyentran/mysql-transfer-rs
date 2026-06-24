@@ -249,4 +249,47 @@ mod tests {
         assert_eq!(cfg.dest.host, "dh");
         assert_eq!(cfg.dest.database, "dd");
     }
+
+    #[test]
+    fn parses_transfer_subcommand_flags() {
+        let cli = Cli::try_parse_from([
+            "mysql-transfer", "transfer",
+            "--source-host", "sh", "--source-db", "sd",
+            "--dest-host", "dh", "--dest-db", "dd",
+            "--drop-existing", "--chunk-size", "500", "-s",
+        ])
+        .expect("should parse");
+        let Command::Transfer(args) = cli.command else {
+            panic!("expected Transfer variant");
+        };
+        assert_eq!(args.common.source_host.as_deref(), Some("sh"));
+        assert_eq!(args.common.source_db.as_deref(), Some("sd"));
+        assert_eq!(args.common.dest_host.as_deref(), Some("dh"));
+        assert_eq!(args.common.dest_db.as_deref(), Some("dd"));
+        assert!(args.drop_existing);
+        assert_eq!(args.chunk_size, Some(500));
+        assert!(args.select);
+    }
+
+    #[test]
+    fn parses_transfer_without_optional_flags_yields_false_and_none() {
+        let cli = Cli::try_parse_from([
+            "mysql-transfer", "transfer",
+            "--source-host", "sh", "--source-db", "sd",
+            "--dest-host", "dh", "--dest-db", "dd",
+        ])
+        .expect("should parse");
+        let Command::Transfer(args) = cli.command else {
+            panic!("expected Transfer variant");
+        };
+        // Boolean flags absent → false (not-set invariant at the parse level)
+        assert!(!args.drop_existing);
+        assert!(!args.truncate);
+        assert!(!args.dry_run);
+        assert!(!args.select);
+        // Value options absent → None
+        assert_eq!(args.chunk_size, None);
+        assert_eq!(args.workers, None);
+        assert_eq!(args.tables, None);
+    }
 }
