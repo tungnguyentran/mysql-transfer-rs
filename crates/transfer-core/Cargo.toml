@@ -13,3 +13,6 @@ serde.workspace = true
 serde_yaml.workspace = true
 thiserror.workspace = true
 futures-util = "0.3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }

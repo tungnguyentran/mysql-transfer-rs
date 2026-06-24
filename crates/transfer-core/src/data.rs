@@ -7,6 +7,8 @@ use crate::event::{EventSink, Level, TableStats, TransferEvent};
 use futures_util::StreamExt;
 use mysql_async::prelude::Queryable;
 use mysql_async::{Conn, Params, Row, Value};
+use std::future::Future;
+use std::time::Duration;
 
 pub fn build_insert_sql(table: &str, columns: &[String], upsert: bool) -> String {
     let cols = columns
@@ -158,6 +160,65 @@ async fn flush(
     Ok(())
 }
 
+pub async fn with_retry<F, Fut>(table: &str, sink: &EventSink, mut op: F) -> TableStats
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = Result<TableStats>>,
+{
+    let max: u64 = 3;
+    for attempt in 1..=max {
+        match op().await {
+            Ok(stats) => return stats,
+            Err(e) => {
+                if attempt < max {
+                    let wait = 5 * attempt;
+                    sink.log(Level::Warn, format!("`{table}`: {e} — retrying in {wait}s..."));
+                    tokio::time::sleep(Duration::from_secs(wait)).await;
+                } else {
+                    return TableStats {
+                        table: table.to_string(),
+                        rows_transferred: 0,
+                        chunks: 0,
+                        error: Some(e.to_string()),
+                    };
+                }
+            }
+        }
+    }
+    TableStats {
+        table: table.to_string(),
+        rows_transferred: 0,
+        chunks: 0,
+        error: Some("Unknown error".into()),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn transfer_table_with_retry(
+    source_cfg: &ConnectionConfig,
+    dest_cfg: &ConnectionConfig,
+    table: &str,
+    total_rows: u64,
+    cfg: &TransferConfig,
+    sink: &EventSink,
+    source_addr: Option<(String, u16)>,
+    dest_addr: Option<(String, u16)>,
+) -> TableStats {
+    with_retry(table, sink, || {
+        transfer_table(
+            source_cfg,
+            dest_cfg,
+            table,
+            total_rows,
+            cfg,
+            sink,
+            source_addr.clone(),
+            dest_addr.clone(),
+        )
+    })
+    .await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -188,5 +249,44 @@ mod tests {
     fn empty_dest_returns_all_source() {
         let got = intersect_columns(&cols(&["a", "b"]), &cols(&[]));
         assert_eq!(got, cols(&["a", "b"]));
+    }
+
+    use crate::error::TransferError;
+    use std::cell::Cell;
+
+    #[tokio::test(start_paused = true)]
+    async fn retry_returns_first_success_without_retrying() {
+        let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+        let sink = crate::event::EventSink::new(tx);
+        let calls = Cell::new(0);
+        let stats = super::with_retry("t", &sink, || {
+            calls.set(calls.get() + 1);
+            async {
+                Ok(crate::event::TableStats {
+                    table: "t".into(),
+                    rows_transferred: 5,
+                    chunks: 1,
+                    error: None,
+                })
+            }
+        })
+        .await;
+        assert_eq!(calls.get(), 1);
+        assert_eq!(stats.rows_transferred, 5);
+        assert!(stats.error.is_none());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn retry_captures_error_after_three_failures() {
+        let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+        let sink = crate::event::EventSink::new(tx);
+        let calls = Cell::new(0);
+        let stats = super::with_retry("t", &sink, || {
+            calls.set(calls.get() + 1);
+            async { Err::<crate::event::TableStats, _>(TransferError::MySql("boom".into())) }
+        })
+        .await;
+        assert_eq!(calls.get(), 3);
+        assert_eq!(stats.error.as_deref(), Some("mysql error: boom"));
     }
 }
