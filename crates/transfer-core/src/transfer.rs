@@ -2,11 +2,19 @@
 
 use crate::config::TransferConfig;
 use crate::connection::connect;
-use crate::error::Result;
+use crate::data::{get_row_count, transfer_table_with_retry};
+use crate::error::{Result, TransferError};
+use crate::event::{EventSink, Level, TableStats, TransferEvent, TransferSummary};
 use crate::matcher::matches_pattern;
 use crate::schema::{get_tables, get_triggers, get_views, get_routines, RoutineInfo, TableInfo};
+use crate::schema_transfer::transfer_schema;
+use crate::ssh_tunnel::open_tunnel;
 use mysql_async::Conn;
 use std::collections::BTreeSet;
+use std::sync::Arc;
+use std::time::Instant;
+use tokio::sync::Semaphore;
+use tokio::task::JoinSet;
 
 /// Pure, server-independent table filter: applies include and exclude patterns
 /// from `cfg` to an already-fetched list of tables.
@@ -88,6 +96,97 @@ pub async fn run_diff(cfg: &TransferConfig) -> Result<SchemaDiff> {
     dst.disconnect().await.ok();
 
     Ok(SchemaDiff { source, dest })
+}
+
+pub async fn run_transfer(
+    cfg: &TransferConfig,
+    schema: bool,
+    data: bool,
+    sink: &EventSink,
+) -> Result<TransferSummary> {
+    let start = Instant::now();
+    if cfg.dry_run {
+        sink.log(Level::DryRun, "DRY RUN MODE");
+    }
+
+    // Open SSH tunnels once; share local addresses across all connections.
+    let src_tunnel = open_tunnel(&cfg.source).await?;
+    let dst_tunnel = open_tunnel(&cfg.dest).await?;
+    let src_addr = src_tunnel.as_ref().map(|t| t.local_addr());
+    let dst_addr = dst_tunnel.as_ref().map(|t| t.local_addr());
+
+    sink.send(TransferEvent::Phase("Connecting".into()));
+    let mut sconn = connect(&cfg.source, src_addr.clone()).await?;
+    let tables = resolve_tables(&mut sconn, cfg).await?;
+    sconn.disconnect().await.ok();
+
+    if tables.is_empty() {
+        sink.log(Level::Info, "No tables found matching the filter.");
+        return Ok(TransferSummary {
+            stats: Vec::new(),
+            total_rows: 0,
+            errors: 0,
+            elapsed_secs: start.elapsed().as_secs_f64(),
+            rows_per_sec: 0.0,
+        });
+    }
+    sink.log(Level::Info, format!("Found {} table(s) to transfer.", tables.len()));
+
+    if schema {
+        sink.send(TransferEvent::Phase("Schema".into()));
+        let mut src = connect(&cfg.source, src_addr.clone()).await?;
+        let mut dst = connect(&cfg.dest, dst_addr.clone()).await?;
+        transfer_schema(&mut src, &mut dst, cfg, &tables, sink).await?;
+        src.disconnect().await.ok();
+        dst.disconnect().await.ok();
+    }
+
+    let mut stats: Vec<TableStats> = Vec::new();
+    if data {
+        sink.send(TransferEvent::Phase("Data".into()));
+
+        // Count rows first (for progress totals).
+        let mut cconn = connect(&cfg.source, src_addr.clone()).await?;
+        let mut counts: Vec<(String, u64)> = Vec::with_capacity(tables.len());
+        for t in &tables {
+            let n = get_row_count(&mut cconn, &t.name).await.unwrap_or(0);
+            sink.send(TransferEvent::TableCounted { table: t.name.clone(), rows: n });
+            counts.push((t.name.clone(), n));
+        }
+        cconn.disconnect().await.ok();
+
+        // Transfer tables concurrently, bounded by `workers`.
+        let cfg = Arc::new(cfg.clone());
+        let sem = Arc::new(Semaphore::new(cfg.workers.max(1)));
+        let mut set: JoinSet<TableStats> = JoinSet::new();
+        for (name, total) in counts {
+            let cfg = cfg.clone();
+            let sem = sem.clone();
+            let sink = sink.clone();
+            let src_addr = src_addr.clone();
+            let dst_addr = dst_addr.clone();
+            set.spawn(async move {
+                let _permit = sem.acquire_owned().await.expect("semaphore closed");
+                transfer_table_with_retry(
+                    &cfg.source, &cfg.dest, &name, total, &cfg, &sink, src_addr, dst_addr,
+                )
+                .await
+            });
+        }
+        while let Some(joined) = set.join_next().await {
+            let s = joined.map_err(|e| TransferError::MySql(format!("worker join error: {e}")))?;
+            sink.send(TransferEvent::TableCompleted(s.clone()));
+            stats.push(s);
+        }
+    }
+
+    let total_rows: u64 = stats.iter().map(|s| s.rows_transferred).sum();
+    let errors = stats.iter().filter(|s| s.error.is_some()).count() as u64;
+    let elapsed = start.elapsed().as_secs_f64();
+    let rows_per_sec = if elapsed > 0.0 { total_rows as f64 / elapsed } else { 0.0 };
+    let summary = TransferSummary { stats, total_rows, errors, elapsed_secs: elapsed, rows_per_sec };
+    sink.send(TransferEvent::Summary(summary.clone()));
+    Ok(summary)
 }
 
 #[cfg(test)]

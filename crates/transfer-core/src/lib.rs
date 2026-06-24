@@ -20,4 +20,4 @@ pub use matcher::matches_pattern;
 pub use schema::{RoutineInfo, TableInfo};
 pub use schema_transfer::transfer_schema;
 pub use ssh_tunnel::{open_tunnel, Tunnel};
-pub use transfer::{resolve_tables, run_diff, run_inspect, Inspection, SchemaDiff};
+pub use transfer::{resolve_tables, run_diff, run_inspect, run_transfer, Inspection, SchemaDiff};

@@ -133,6 +133,32 @@ async fn schema_transfer_creates_table_at_dest() {
 
 #[tokio::test]
 #[ignore = "requires live MySQL"]
+async fn run_transfer_data_only_reports_summary() {
+    use mysql_async::prelude::Queryable;
+    use transfer_core::{run_transfer, EventSink, TransferConfig};
+
+    let mut c = connect(&local_cfg(), None).await.unwrap();
+    c.query_drop("DROP TABLE IF EXISTS it_run").await.unwrap();
+    c.query_drop("CREATE TABLE it_run (id INT PRIMARY KEY)").await.unwrap();
+    c.query_drop("INSERT INTO it_run VALUES (1),(2)").await.unwrap();
+
+    let mut cfg = TransferConfig::default();
+    cfg.source = local_cfg();
+    cfg.dest = local_cfg();
+    cfg.tables = vec!["it_run".into()];
+    cfg.truncate = true;
+    cfg.workers = 2;
+
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let sink = EventSink::new(tx);
+    let summary = run_transfer(&cfg, false, true, &sink).await.unwrap();
+    assert_eq!(summary.stats.len(), 1);
+    assert_eq!(summary.total_rows, 2);
+    assert_eq!(summary.errors, 0);
+}
+
+#[tokio::test]
+#[ignore = "requires live MySQL"]
 async fn incremental_only_copies_new_rows() {
     use mysql_async::prelude::Queryable;
     use transfer_core::data::transfer_table;
