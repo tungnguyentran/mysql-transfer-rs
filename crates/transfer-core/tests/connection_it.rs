@@ -31,3 +31,22 @@ async fn test_connection_reports_success() {
     assert!(ok, "expected success, got: {msg}");
     assert!(msg.contains("successful"));
 }
+
+#[tokio::test]
+#[ignore = "requires live MySQL"]
+async fn introspects_tables_and_ddl() {
+    use mysql_async::prelude::Queryable;
+    use transfer_core::schema::{get_create_table, get_tables};
+
+    let mut conn = connect(&local_cfg(), None).await.unwrap();
+    conn.query_drop("DROP TABLE IF EXISTS it_people").await.unwrap();
+    conn.query_drop("CREATE TABLE it_people (id INT PRIMARY KEY, name VARCHAR(50))")
+        .await
+        .unwrap();
+
+    let tables = get_tables(&mut conn).await.unwrap();
+    assert!(tables.iter().any(|t| t.name == "it_people" && t.engine.to_uppercase().contains("INNODB")));
+
+    let ddl = get_create_table(&mut conn, "it_people").await.unwrap();
+    assert!(ddl.contains("CREATE TABLE") && ddl.contains("it_people"));
+}
