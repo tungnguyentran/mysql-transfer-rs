@@ -1,0 +1,23 @@
+source:
+  host: "src.example.com"
+  port: 3306
+  user: "srcuser"
+  password: "srcpass"
+  database: "srcdb"
+  charset: "utf8mb4"
+  ssh:
+    host: "gateway"
+    user: "ec2-user"
+    key_file: "/path/key"
+destination:
+  host: "dst.example.com"
+  user: "dstuser"
+  password: "dstpass"
+  database: "dstdb"
+options:
+  tables: ["a", "b"]
+  exclude_tables: ["c"]
+  chunk_size: 5000
+  workers: 8
+  drop_existing: true
+  include_views: true
