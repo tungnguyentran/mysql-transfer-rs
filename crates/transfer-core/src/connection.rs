@@ -40,8 +40,9 @@ pub async fn test_connection(cfg: &ConnectionConfig) -> (bool, String) {
 }
 
 async fn try_select_one(cfg: &ConnectionConfig) -> Result<()> {
-    // NOTE: Task 9 replaces the `None` with a tunnel local endpoint when ssh.enabled.
-    let mut conn = connect(cfg, None).await?;
+    let tunnel = crate::ssh_tunnel::open_tunnel(cfg).await?;
+    let local_addr = tunnel.as_ref().map(|t| t.local_addr());
+    let mut conn = connect(cfg, local_addr).await?;
     let _: Option<i64> = conn.query_first("SELECT 1").await?;
     conn.disconnect().await.ok();
     Ok(())

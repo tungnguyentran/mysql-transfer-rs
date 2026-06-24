@@ -5,6 +5,7 @@ pub mod error;
 pub mod event;
 pub mod matcher;
 pub mod schema;
+pub mod ssh_tunnel;
 pub mod transfer;
 
 pub use config::{
@@ -16,4 +17,5 @@ pub use error::{Result, TransferError};
 pub use event::{EventSink, Level, TableStats, TransferEvent, TransferSummary};
 pub use matcher::matches_pattern;
 pub use schema::{RoutineInfo, TableInfo};
+pub use ssh_tunnel::{open_tunnel, Tunnel};
 pub use transfer::{resolve_tables, run_diff, run_inspect, Inspection, SchemaDiff};
