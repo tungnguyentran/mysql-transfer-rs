@@ -94,6 +94,24 @@ pub async fn transfer_table(
 
     let insert_sql = build_insert_sql(table, &columns, cfg.incremental);
 
+    // Incremental: stream only rows beyond the destination's current MAX(column).
+    let mut where_value: Option<Value> = None;
+    let mut query = format!("SELECT * FROM `{table}`");
+    if cfg.incremental && !cfg.incremental_column.is_empty() {
+        let col = &cfg.incremental_column;
+        let max: Option<Value> = dest
+            .query_first(format!("SELECT MAX(`{col}`) FROM `{table}`"))
+            .await
+            .ok()
+            .flatten();
+        if let Some(v) = max {
+            if v != Value::NULL {
+                query.push_str(&format!(" WHERE `{col}` > ?"));
+                where_value = Some(v);
+            }
+        }
+    }
+
     // Optimise destination for bulk loading.
     for stmt in [
         "SET FOREIGN_KEY_CHECKS = 0",
@@ -104,9 +122,11 @@ pub async fn transfer_table(
         dest.query_drop(stmt).await?;
     }
 
-    // Stream source rows and batch-insert.
-    let query = format!("SELECT * FROM `{table}`");
-    let mut stream = source.exec_stream::<Row, _, _>(query, ()).await?;
+    let params = match &where_value {
+        Some(v) => Params::Positional(vec![v.clone()]),
+        None => Params::Empty,
+    };
+    let mut stream = source.exec_stream::<Row, _, _>(query, params).await?;
 
     let mut batch: Vec<Vec<Value>> = Vec::with_capacity(cfg.chunk_size);
     while let Some(row) = stream.next().await {

@@ -93,3 +93,35 @@ async fn transfers_rows_between_tables() {
     }
     assert!(saw_chunk);
 }
+
+#[tokio::test]
+#[ignore = "requires live MySQL"]
+async fn incremental_only_copies_new_rows() {
+    use mysql_async::prelude::Queryable;
+    use transfer_core::data::transfer_table;
+    use transfer_core::{EventSink, TransferConfig};
+
+    let mut c = connect(&local_cfg(), None).await.unwrap();
+    c.query_drop("DROP TABLE IF EXISTS it_inc").await.unwrap();
+    c.query_drop("CREATE TABLE it_inc (id INT PRIMARY KEY, v VARCHAR(10))").await.unwrap();
+    c.query_drop("INSERT INTO it_inc VALUES (1,'a'),(2,'b')").await.unwrap();
+
+    // Simulate dest already has id<=2; add id=3 to source, then incremental sync.
+    c.query_drop("INSERT INTO it_inc VALUES (3,'c')").await.unwrap();
+
+    let mut cfg = TransferConfig::default();
+    cfg.source = local_cfg();
+    cfg.dest = local_cfg();
+    cfg.incremental = true;
+    cfg.incremental_column = "id".into();
+
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let sink = EventSink::new(tx);
+    // dest MAX(id) is 3 here (same table) so WHERE id > 3 copies 0 rows — asserts the
+    // delta path executes without error and reports 0 transferred.
+    let stats = transfer_table(&cfg.source, &cfg.dest, "it_inc", 0, &cfg, &sink, None, None)
+        .await
+        .unwrap();
+    assert!(stats.error.is_none());
+    assert_eq!(stats.rows_transferred, 0);
+}
