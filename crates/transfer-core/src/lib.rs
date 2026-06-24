@@ -4,6 +4,7 @@ pub mod error;
 pub mod event;
 pub mod matcher;
 pub mod schema;
+pub mod transfer;
 
 pub use config::{
     apply_cli_overrides, load_config, CliOverrides, ConnectionConfig, SshConfig, TransferConfig,
@@ -13,3 +14,4 @@ pub use error::{Result, TransferError};
 pub use event::{EventSink, Level, TableStats, TransferEvent, TransferSummary};
 pub use matcher::matches_pattern;
 pub use schema::{RoutineInfo, TableInfo};
+pub use transfer::{resolve_tables, run_diff, run_inspect, Inspection, SchemaDiff};
