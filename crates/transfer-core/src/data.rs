@@ -1,8 +1,12 @@
 //! Chunked / streaming data transfer.
 
+use crate::config::{ConnectionConfig, TransferConfig};
+use crate::connection::connect;
 use crate::error::Result;
+use crate::event::{EventSink, Level, TableStats, TransferEvent};
+use futures_util::StreamExt;
 use mysql_async::prelude::Queryable;
-use mysql_async::{Conn, Row};
+use mysql_async::{Conn, Params, Row, Value};
 
 pub fn build_insert_sql(table: &str, columns: &[String], upsert: bool) -> String {
     let cols = columns
@@ -36,6 +40,122 @@ pub async fn get_row_count(conn: &mut Conn, table: &str) -> Result<u64> {
         .query_first(format!("SELECT COUNT(*) FROM `{table}`"))
         .await?;
     Ok(n.unwrap_or(0))
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn transfer_table(
+    source_cfg: &ConnectionConfig,
+    dest_cfg: &ConnectionConfig,
+    table: &str,
+    total_rows: u64,
+    cfg: &TransferConfig,
+    sink: &EventSink,
+    source_addr: Option<(String, u16)>,
+    dest_addr: Option<(String, u16)>,
+) -> Result<TableStats> {
+    let mut stats = TableStats {
+        table: table.to_string(),
+        rows_transferred: 0,
+        chunks: 0,
+        error: None,
+    };
+
+    let mut source = connect(source_cfg, source_addr).await?;
+    let mut dest = connect(dest_cfg, dest_addr).await?;
+
+    // Column intersection (schema-drift safety).
+    let source_cols = get_columns(&mut source, table).await?;
+    let dest_cols = get_columns(&mut dest, table).await?;
+    let columns = intersect_columns(&source_cols, &dest_cols);
+    if columns.is_empty() {
+        stats.error = Some("No columns found".into());
+        return Ok(stats);
+    }
+
+    sink.send(TransferEvent::TableStarted {
+        table: table.to_string(),
+        total_rows,
+    });
+
+    // Dry-run: count only.
+    if cfg.dry_run {
+        let count = get_row_count(&mut source, table).await?;
+        stats.rows_transferred = count;
+        sink.log(Level::DryRun, format!("Would transfer {count} rows from `{table}`"));
+        return Ok(stats);
+    }
+
+    // Truncate if requested (non-incremental).
+    if cfg.truncate && !cfg.incremental {
+        dest.query_drop(format!("TRUNCATE TABLE `{table}`")).await?;
+    }
+
+    let insert_sql = build_insert_sql(table, &columns, cfg.incremental);
+
+    // Optimise destination for bulk loading.
+    for stmt in [
+        "SET FOREIGN_KEY_CHECKS = 0",
+        "SET UNIQUE_CHECKS = 0",
+        "SET AUTOCOMMIT = 0",
+        "SET sql_mode = ''",
+    ] {
+        dest.query_drop(stmt).await?;
+    }
+
+    // Stream source rows and batch-insert.
+    let query = format!("SELECT * FROM `{table}`");
+    let mut stream = source.exec_stream::<Row, _, _>(query, ()).await?;
+
+    let mut batch: Vec<Vec<Value>> = Vec::with_capacity(cfg.chunk_size);
+    while let Some(row) = stream.next().await {
+        let row = row?;
+        let values: Vec<Value> = columns
+            .iter()
+            .map(|c| row.get::<Value, &str>(c.as_str()).unwrap_or(Value::NULL))
+            .collect();
+        batch.push(values);
+
+        if batch.len() >= cfg.chunk_size {
+            flush(&mut dest, &insert_sql, &mut batch, table, sink, &mut stats).await?;
+        }
+    }
+    drop(stream);
+    if !batch.is_empty() {
+        flush(&mut dest, &insert_sql, &mut batch, table, sink, &mut stats).await?;
+    }
+
+    // Restore destination settings.
+    for stmt in [
+        "SET FOREIGN_KEY_CHECKS = 1",
+        "SET UNIQUE_CHECKS = 1",
+        "SET AUTOCOMMIT = 1",
+    ] {
+        dest.query_drop(stmt).await?;
+    }
+
+    source.disconnect().await.ok();
+    dest.disconnect().await.ok();
+    Ok(stats)
+}
+
+async fn flush(
+    dest: &mut Conn,
+    insert_sql: &str,
+    batch: &mut Vec<Vec<Value>>,
+    table: &str,
+    sink: &EventSink,
+    stats: &mut TableStats,
+) -> Result<()> {
+    let n = batch.len() as u64;
+    dest.exec_batch(insert_sql, batch.drain(..).map(Params::Positional)).await?;
+    dest.query_drop("COMMIT").await?;
+    stats.rows_transferred += n;
+    stats.chunks += 1;
+    sink.send(TransferEvent::ChunkInserted {
+        table: table.to_string(),
+        rows: n,
+    });
+    Ok(())
 }
 
 #[cfg(test)]

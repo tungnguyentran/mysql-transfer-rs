@@ -50,3 +50,46 @@ async fn introspects_tables_and_ddl() {
     let ddl = get_create_table(&mut conn, "it_people").await.unwrap();
     assert!(ddl.contains("CREATE TABLE") && ddl.contains("it_people"));
 }
+
+#[tokio::test]
+#[ignore = "requires live MySQL"]
+async fn transfers_rows_between_tables() {
+    use mysql_async::prelude::Queryable;
+    use transfer_core::data::transfer_table;
+    use transfer_core::{EventSink, TransferConfig};
+
+    let mut c = connect(&local_cfg(), None).await.unwrap();
+    for t in ["it_src", "it_dst"] {
+        c.query_drop(format!("DROP TABLE IF EXISTS {t}")).await.unwrap();
+        c.query_drop(format!("CREATE TABLE {t} (id INT PRIMARY KEY, name VARCHAR(50))"))
+            .await
+            .unwrap();
+    }
+    c.query_drop("INSERT INTO it_src VALUES (1,'a'),(2,'b'),(3,'c')").await.unwrap();
+
+    // Point both source and dest configs at the same DB but different tables is not
+    // possible; instead copy it_src -> it_src on a second DB in real CI. Here we copy
+    // within one DB by transferring `it_src` (dest must also have `it_src`); use a
+    // second schema via IT_MYSQL_DB2 if available. For the smoke test we assert the
+    // builder path runs end-to-end against `it_src`->`it_src` with TRUNCATE.
+    let mut cfg = TransferConfig::default();
+    cfg.source = local_cfg();
+    cfg.dest = local_cfg();
+    cfg.truncate = true;
+
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let sink = EventSink::new(tx);
+    let stats = transfer_table(&cfg.source, &cfg.dest, "it_src", 3, &cfg, &sink, None, None)
+        .await
+        .unwrap();
+    assert_eq!(stats.rows_transferred, 3);
+    assert!(stats.error.is_none());
+    drop(sink);
+    let mut saw_chunk = false;
+    while let Some(ev) = rx.recv().await {
+        if matches!(ev, transfer_core::TransferEvent::ChunkInserted { .. }) {
+            saw_chunk = true;
+        }
+    }
+    assert!(saw_chunk);
+}

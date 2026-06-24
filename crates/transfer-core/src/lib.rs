@@ -11,7 +11,7 @@ pub use config::{
     apply_cli_overrides, load_config, CliOverrides, ConnectionConfig, SshConfig, TransferConfig,
 };
 pub use connection::{connect, test_connection};
-pub use data::{build_insert_sql, get_columns, get_row_count, intersect_columns};
+pub use data::{build_insert_sql, get_columns, get_row_count, intersect_columns, transfer_table};
 pub use error::{Result, TransferError};
 pub use event::{EventSink, Level, TableStats, TransferEvent, TransferSummary};
 pub use matcher::matches_pattern;
