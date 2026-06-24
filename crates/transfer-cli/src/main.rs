@@ -1,3 +1,8 @@
+mod cli;
+
+use clap::Parser;
+
 fn main() {
-    println!("mysql-transfer (rust) — placeholder");
+    let _cli = cli::Cli::parse();
+    // Command dispatch is implemented in Task 16.
 }
