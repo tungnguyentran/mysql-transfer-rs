@@ -96,6 +96,43 @@ async fn transfers_rows_between_tables() {
 
 #[tokio::test]
 #[ignore = "requires live MySQL"]
+async fn schema_transfer_creates_table_at_dest() {
+    use mysql_async::prelude::Queryable;
+    use transfer_core::schema::get_tables;
+    use transfer_core::schema_transfer::transfer_schema;
+    use transfer_core::{EventSink, TransferConfig};
+
+    let mut conn = connect(&local_cfg(), None).await.unwrap();
+    conn.query_drop("DROP TABLE IF EXISTS it_schema_src").await.unwrap();
+    conn.query_drop("DROP TABLE IF EXISTS it_schema_dst").await.unwrap();
+    conn.query_drop("CREATE TABLE it_schema_src (id INT PRIMARY KEY)").await.unwrap();
+
+    let tables: Vec<_> = get_tables(&mut conn)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|t| t.name == "it_schema_src")
+        .collect();
+
+    let mut cfg = TransferConfig::default();
+    cfg.drop_existing = true;
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let sink = EventSink::new(tx);
+
+    let mut src = connect(&local_cfg(), None).await.unwrap();
+    let mut dst = connect(&local_cfg(), None).await.unwrap();
+    transfer_schema(&mut src, &mut dst, &cfg, &tables, &sink).await.unwrap();
+
+    // The DDL recreates `it_schema_src` (same DB here); assert it still exists.
+    let exists: Option<String> = dst
+        .query_first("SHOW TABLES LIKE 'it_schema_src'")
+        .await
+        .unwrap();
+    assert!(exists.is_some());
+}
+
+#[tokio::test]
+#[ignore = "requires live MySQL"]
 async fn incremental_only_copies_new_rows() {
     use mysql_async::prelude::Queryable;
     use transfer_core::data::transfer_table;
