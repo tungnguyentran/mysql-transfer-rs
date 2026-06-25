@@ -18,3 +18,5 @@ uniffi = { version = "0.28", features = ["build"] }
 
 [dev-dependencies]
 uniffi = { version = "0.28", features = ["bindgen-tests"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+transfer-core = { path = "../transfer-core" }

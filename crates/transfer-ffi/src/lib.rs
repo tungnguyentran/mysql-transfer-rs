@@ -5,6 +5,9 @@ uniffi::setup_scaffolding!();
 mod types;
 pub use types::*;
 
+mod listener;
+pub use listener::*;
+
 use transfer_core as core;
 
 #[uniffi::export]

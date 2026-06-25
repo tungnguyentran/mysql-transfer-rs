@@ -1,4 +1,25 @@
-use transfer_ffi::{ConnectionConfig, SshConfig};
+use std::sync::{Arc, Mutex};
+use transfer_ffi::{ConnectionConfig, SshConfig, TransferEvent, TransferListener};
+
+struct Collector(Arc<Mutex<Vec<String>>>);
+impl TransferListener for Collector {
+    fn on_event(&self, event: TransferEvent) {
+        if let TransferEvent::Phase { name } = event {
+            self.0.lock().unwrap().push(name);
+        }
+    }
+}
+
+#[tokio::test]
+async fn bridge_forwards_core_events_to_listener() {
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let listener: Arc<dyn TransferListener> = Arc::new(Collector(seen.clone()));
+    let (sink, handle) = transfer_ffi::spawn_event_bridge(listener);
+    sink.send(transfer_core::TransferEvent::Phase("Connecting".into()));
+    drop(sink); // close channel so the bridge task ends
+    handle.await.unwrap();
+    assert_eq!(seen.lock().unwrap().as_slice(), &["Connecting".to_string()]);
+}
 
 #[test]
 fn test_connection_returns_result_for_bad_host() {
