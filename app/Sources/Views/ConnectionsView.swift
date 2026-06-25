@@ -1,13 +1,25 @@
 import SwiftUI
 
+enum TestStatus {
+    case idle
+    case testing
+    case success(String)
+    case failure(String)
+}
+
 @Observable
 @MainActor
 final class ConnectionsViewModel {
     var config: TransferConfigModel
     private let engine: EngineService
-    var sourceStatus: String?
-    var destStatus: String?
-    var testing = false
+    var sourceStatus: TestStatus = .idle
+    var destStatus: TestStatus = .idle
+
+    var testing: Bool {
+        if case .testing = sourceStatus { return true }
+        if case .testing = destStatus { return true }
+        return false
+    }
 
     init(config: TransferConfigModel, engine: EngineService) {
         self.config = config
@@ -17,16 +29,19 @@ final class ConnectionsViewModel {
     func testSource() async { await test(config.source) { self.sourceStatus = $0 } }
     func testDest() async { await test(config.dest) { self.destStatus = $0 } }
 
-    private func test(_ form: ConnectionFormModel, set: @escaping (String) -> Void) async {
-        testing = true
-        defer { testing = false }
+    private func test(_ form: ConnectionFormModel, set: @escaping (TestStatus) -> Void) async {
+        set(.testing)
         let result = await engine.test(form.toFFI())
-        set((result.success ? "✓ " : "✗ ") + result.message)
+        set(result.success ? .success(result.message) : .failure(result.message))
     }
 }
 
 struct ConnectionsView: View {
-    @Bindable var vm: ConnectionsViewModel
+    @State private var vm: ConnectionsViewModel
+
+    init(config: TransferConfigModel, engine: EngineService) {
+        _vm = State(initialValue: ConnectionsViewModel(config: config, engine: engine))
+    }
 
     var body: some View {
         Form {
@@ -36,14 +51,17 @@ struct ConnectionsView: View {
                               status: vm.destStatus) { await vm.testDest() }
         }
         .formStyle(.grouped)
-        .disabled(vm.testing)
         .navigationTitle("Connections")
     }
 
     @ViewBuilder
     private func connectionSection(_ title: String, form: ConnectionFormModel,
-                                   status: String?, test: @escaping () async -> Void) -> some View {
+                                   status: TestStatus, test: @escaping () async -> Void) -> some View {
         @Bindable var form = form
+        let isTesting: Bool = {
+            if case .testing = status { return true }
+            return false
+        }()
         Section(title) {
             TextField("Host", text: $form.host)
             TextField("Port", text: $form.portText)
@@ -61,8 +79,28 @@ struct ConnectionsView: View {
             }
             HStack {
                 Button("Test Connection") { Task { await test() } }
-                if let status { Text(status).font(.callout).foregroundStyle(.secondary) }
+                    .disabled(isTesting)
+                if isTesting {
+                    ProgressView().controlSize(.small)
+                }
+                statusView(for: status)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func statusView(for status: TestStatus) -> some View {
+        switch status {
+        case .idle, .testing:
+            EmptyView()
+        case .success(let msg):
+            Text(msg)
+                .font(.callout)
+                .foregroundStyle(.green)
+        case .failure(let msg):
+            Text(msg)
+                .font(.callout)
+                .foregroundStyle(.red)
         }
     }
 }
