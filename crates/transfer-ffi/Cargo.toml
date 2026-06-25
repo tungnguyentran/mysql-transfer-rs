@@ -9,7 +9,7 @@ crate-type = ["lib", "staticlib", "cdylib"]
 
 [dependencies]
 transfer-core = { path = "../transfer-core" }
-uniffi = { version = "0.28", features = ["tokio"] }
+uniffi = { version = "0.28", features = ["tokio", "cli"] }
 tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
 thiserror = "1"
 
