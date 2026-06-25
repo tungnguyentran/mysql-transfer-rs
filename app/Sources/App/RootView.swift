@@ -28,6 +28,8 @@ struct RootView: View {
             switch selection {
             case .connections:
                 ConnectionsView(config: config, engine: engine)
+            case .options:
+                OptionsView(config: config)
             default:
                 Text("\(selection?.rawValue ?? "Select a section")")
                     .foregroundStyle(.secondary)
