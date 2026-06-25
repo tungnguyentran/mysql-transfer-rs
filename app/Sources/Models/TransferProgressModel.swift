@@ -18,7 +18,7 @@ final class TransferProgressModel {
     var running = false
 
     func reset() {
-        perTable = [:]; orderedTables = []; logLines = []; summary = nil
+        perTable = [:]; orderedTables = []; logLines = []; summary = nil; running = false
     }
 
     private func ensure(_ table: String) {
@@ -41,6 +41,11 @@ final class TransferProgressModel {
             perTable[stats.table]?.error = stats.error
             if perTable[stats.table]?.total == 0 {
                 perTable[stats.table]?.total = stats.rowsTransferred
+            }
+            // Reconcile `done` with the authoritative final count from stats, so a
+            // successful table reaches its true transferred count even if fewer
+            // chunkInserted events were observed than rows actually transferred.
+            if let done = perTable[stats.table]?.done, done < stats.rowsTransferred {
                 perTable[stats.table]?.done = stats.rowsTransferred
             }
         case .log(let level, let message):
