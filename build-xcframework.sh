@@ -14,6 +14,7 @@ cargo build -p transfer-ffi --release --target x86_64-apple-darwin
 
 # 2. Universal static lib via lipo.
 mkdir -p target/universal-macos/release
+rm -f target/universal-macos/release/libtransfer_ffi.a
 lipo -create \
   target/aarch64-apple-darwin/release/libtransfer_ffi.a \
   target/x86_64-apple-darwin/release/libtransfer_ffi.a \
