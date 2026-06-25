@@ -11,7 +11,9 @@
 		2003D50C9C9B7DE2A386C005 /* MySQLTransferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E08D3E914A550D6E509BAF /* MySQLTransferTests.swift */; };
 		29620D3B9C57F324E733877D /* TransferConfigModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */; };
 		2BD1ED72A89F797463BEBB8F /* ConnectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A97B9EC2CC210422ACF586F /* ConnectionsView.swift */; };
+		48896C690EEACF92D31D6447 /* TransferProgressModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DFF47E1F0841456CA39653 /* TransferProgressModel.swift */; };
 		51063A77563EE9087C0D7086 /* InspectModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBCDBFA23E05C8B1DF3105CD /* InspectModel.swift */; };
+		56AD9E27DDA323C5ECA1454F /* ListenerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FC2955FAF11B1AA8EA69FC /* ListenerBridge.swift */; };
 		6502A1C898F415FC3D7F4FCE /* ConnectionsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00839077A222E364CD8AD23A /* ConnectionsViewModelTests.swift */; };
 		70676E9B04CD9E444DFE2A70 /* OptionsBindingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83C7784BFEC76D0502A254FC /* OptionsBindingTests.swift */; };
 		8795E9B12A3DBC96F544ABC9 /* ConfigMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */; };
@@ -22,6 +24,7 @@
 		9AAADBAED06F798CA24225B1 /* transfer_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5949ECD3E18802FD6A5D9B3A /* transfer_ffi.swift */; };
 		9C5DD65F60A374E248C2AABB /* EngineServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C23A0947143FBD2ACB74E9A /* EngineServiceTests.swift */; };
 		AAB020C6AF026885511B1C5C /* MySQLTransferApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13D8707A3342F276EFAF730 /* MySQLTransferApp.swift */; };
+		AD72262B698775532606A3D8 /* TransferProgressModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C14BABAA7291C2182272E815 /* TransferProgressModelTests.swift */; };
 		AD7AEBEF449D9167B01A07E6 /* TableSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8911159E4ACF16EDFDAEB02B /* TableSelectionTests.swift */; };
 		B387F4E317AB2EA4E6D84FB6 /* MySQLTransfer.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6FDFDCE6412364F45BE32AD /* MySQLTransfer.xcframework */; };
 		CCBAC6784EE2CFCDD5A8FCCD /* OptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233224D396FE4B5C1AD68039 /* OptionsView.swift */; };
@@ -43,6 +46,7 @@
 		1B18BB95D42E67EAB14E3929 /* EngineService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineService.swift; sourceTree = "<group>"; };
 		1C23A0947143FBD2ACB74E9A /* EngineServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineServiceTests.swift; sourceTree = "<group>"; };
 		233224D396FE4B5C1AD68039 /* OptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsView.swift; sourceTree = "<group>"; };
+		25FC2955FAF11B1AA8EA69FC /* ListenerBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenerBridge.swift; sourceTree = "<group>"; };
 		2A97B9EC2CC210422ACF586F /* ConnectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsView.swift; sourceTree = "<group>"; };
 		2CBC8A9894476425F83DF017 /* TablesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TablesView.swift; sourceTree = "<group>"; };
 		3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionFormModel.swift; sourceTree = "<group>"; };
@@ -53,9 +57,11 @@
 		83C7784BFEC76D0502A254FC /* OptionsBindingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsBindingTests.swift; sourceTree = "<group>"; };
 		8911159E4ACF16EDFDAEB02B /* TableSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableSelectionTests.swift; sourceTree = "<group>"; };
 		8B054FD88CAA34698FF87BFB /* MySQLTransfer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MySQLTransfer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		92DFF47E1F0841456CA39653 /* TransferProgressModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferProgressModel.swift; sourceTree = "<group>"; };
 		B4727E0F4EEAA283B47F2F31 /* ConfigMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigMapping.swift; sourceTree = "<group>"; };
 		B6FDFDCE6412364F45BE32AD /* MySQLTransfer.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = MySQLTransfer.xcframework; path = ../bindings/swift/MySQLTransfer.xcframework; sourceTree = "<group>"; };
 		C13D8707A3342F276EFAF730 /* MySQLTransferApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySQLTransferApp.swift; sourceTree = "<group>"; };
+		C14BABAA7291C2182272E815 /* TransferProgressModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferProgressModelTests.swift; sourceTree = "<group>"; };
 		C2C3ECA2C7DE201682231495 /* MySQLTransferTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MySQLTransferTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBCDBFA23E05C8B1DF3105CD /* InspectModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectModel.swift; sourceTree = "<group>"; };
 		F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigMappingTests.swift; sourceTree = "<group>"; };
@@ -86,6 +92,7 @@
 			isa = PBXGroup;
 			children = (
 				1B18BB95D42E67EAB14E3929 /* EngineService.swift */,
+				25FC2955FAF11B1AA8EA69FC /* ListenerBridge.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -134,6 +141,7 @@
 				408C8C99CF2C3F984FAFF738 /* InspectModelTests.swift */,
 				83C7784BFEC76D0502A254FC /* OptionsBindingTests.swift */,
 				8911159E4ACF16EDFDAEB02B /* TableSelectionTests.swift */,
+				C14BABAA7291C2182272E815 /* TransferProgressModelTests.swift */,
 			);
 			path = MySQLTransferTests;
 			sourceTree = "<group>";
@@ -177,6 +185,7 @@
 				3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */,
 				DBCDBFA23E05C8B1DF3105CD /* InspectModel.swift */,
 				52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */,
+				92DFF47E1F0841456CA39653 /* TransferProgressModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -269,6 +278,7 @@
 				2003D50C9C9B7DE2A386C005 /* MySQLTransferTests.swift in Sources */,
 				70676E9B04CD9E444DFE2A70 /* OptionsBindingTests.swift in Sources */,
 				AD7AEBEF449D9167B01A07E6 /* TableSelectionTests.swift in Sources */,
+				AD72262B698775532606A3D8 /* TransferProgressModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -281,11 +291,13 @@
 				2BD1ED72A89F797463BEBB8F /* ConnectionsView.swift in Sources */,
 				967BBDBB4C641F2E9AB09187 /* EngineService.swift in Sources */,
 				51063A77563EE9087C0D7086 /* InspectModel.swift in Sources */,
+				56AD9E27DDA323C5ECA1454F /* ListenerBridge.swift in Sources */,
 				AAB020C6AF026885511B1C5C /* MySQLTransferApp.swift in Sources */,
 				CCBAC6784EE2CFCDD5A8FCCD /* OptionsView.swift in Sources */,
 				EF19435DC58FE109EB631876 /* RootView.swift in Sources */,
 				16A9C6625CAD767E19167271 /* TablesView.swift in Sources */,
 				29620D3B9C57F324E733877D /* TransferConfigModel.swift in Sources */,
+				48896C690EEACF92D31D6447 /* TransferProgressModel.swift in Sources */,
 				9AAADBAED06F798CA24225B1 /* transfer_ffi.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
