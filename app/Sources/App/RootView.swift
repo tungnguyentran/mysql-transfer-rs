@@ -30,6 +30,8 @@ struct RootView: View {
                 ConnectionsView(config: config, engine: engine)
             case .options:
                 OptionsView(config: config)
+            case .tables:
+                TablesView(config: config, engine: engine)
             default:
                 Text("\(selection?.rawValue ?? "Select a section")")
                     .foregroundStyle(.secondary)
