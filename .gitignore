@@ -7,3 +7,5 @@ Cargo.lock.bak
 build/
 DerivedData/
 bindings/swift/
+bindings/swift/MySQLTransfer.xcframework/
+bindings/swift/headers/
