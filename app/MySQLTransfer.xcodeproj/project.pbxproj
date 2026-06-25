@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		2003D50C9C9B7DE2A386C005 /* MySQLTransferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E08D3E914A550D6E509BAF /* MySQLTransferTests.swift */; };
 		29620D3B9C57F324E733877D /* TransferConfigModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */; };
+		2BD1ED72A89F797463BEBB8F /* ConnectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A97B9EC2CC210422ACF586F /* ConnectionsView.swift */; };
+		6502A1C898F415FC3D7F4FCE /* ConnectionsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00839077A222E364CD8AD23A /* ConnectionsViewModelTests.swift */; };
 		8795E9B12A3DBC96F544ABC9 /* ConfigMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */; };
 		91E21AAB13FA1CB7C5357E12 /* ConnectionFormModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */; };
 		967BBDBB4C641F2E9AB09187 /* EngineService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B18BB95D42E67EAB14E3929 /* EngineService.swift */; };
@@ -31,8 +33,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		00839077A222E364CD8AD23A /* ConnectionsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsViewModelTests.swift; sourceTree = "<group>"; };
 		1B18BB95D42E67EAB14E3929 /* EngineService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineService.swift; sourceTree = "<group>"; };
 		1C23A0947143FBD2ACB74E9A /* EngineServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineServiceTests.swift; sourceTree = "<group>"; };
+		2A97B9EC2CC210422ACF586F /* ConnectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsView.swift; sourceTree = "<group>"; };
 		3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionFormModel.swift; sourceTree = "<group>"; };
 		46163FA1B3058AEF3F9C9FBD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferConfigModel.swift; sourceTree = "<group>"; };
@@ -113,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */,
+				00839077A222E364CD8AD23A /* ConnectionsViewModelTests.swift */,
 				1C23A0947143FBD2ACB74E9A /* EngineServiceTests.swift */,
 			);
 			path = MySQLTransferTests;
@@ -124,6 +129,7 @@
 				8E34657FB60AFD45EB367650 /* App */,
 				FB813F2C53F4E918C1B1D580 /* Models */,
 				2F2CF6DFF3855E325B7D485B /* Services */,
+				EB8422B433548D48D1DD989B /* Views */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -137,6 +143,14 @@
 				22A011AD65016A29376FB179 /* Frameworks */,
 				A192CAC75C0D8C5526499C25 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		EB8422B433548D48D1DD989B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				2A97B9EC2CC210422ACF586F /* ConnectionsView.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 		FB813F2C53F4E918C1B1D580 /* Models */ = {
@@ -231,6 +245,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8795E9B12A3DBC96F544ABC9 /* ConfigMappingTests.swift in Sources */,
+				6502A1C898F415FC3D7F4FCE /* ConnectionsViewModelTests.swift in Sources */,
 				9C5DD65F60A374E248C2AABB /* EngineServiceTests.swift in Sources */,
 				2003D50C9C9B7DE2A386C005 /* MySQLTransferTests.swift in Sources */,
 			);
@@ -242,6 +257,7 @@
 			files = (
 				98D2DA86CC1EA4936B100F9A /* ConfigMapping.swift in Sources */,
 				91E21AAB13FA1CB7C5357E12 /* ConnectionFormModel.swift in Sources */,
+				2BD1ED72A89F797463BEBB8F /* ConnectionsView.swift in Sources */,
 				967BBDBB4C641F2E9AB09187 /* EngineService.swift in Sources */,
 				AAB020C6AF026885511B1C5C /* MySQLTransferApp.swift in Sources */,
 				EF19435DC58FE109EB631876 /* RootView.swift in Sources */,
