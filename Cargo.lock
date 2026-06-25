@@ -3334,6 +3334,7 @@ dependencies = [
 name = "transfer-ffi"
 version = "0.1.0"
 dependencies = [
+ "thiserror",
  "tokio",
  "transfer-core",
  "uniffi",

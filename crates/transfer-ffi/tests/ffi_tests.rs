@@ -1,24 +1,56 @@
 use std::sync::{Arc, Mutex};
 use transfer_ffi::{ConnectionConfig, SshConfig, TransferEvent, TransferListener};
 
-struct Collector(Arc<Mutex<Vec<String>>>);
+struct Collector(Arc<Mutex<Vec<TransferEvent>>>);
 impl TransferListener for Collector {
     fn on_event(&self, event: TransferEvent) {
-        if let TransferEvent::Phase { name } = event {
-            self.0.lock().unwrap().push(name);
-        }
+        self.0.lock().unwrap().push(event);
     }
 }
 
 #[tokio::test]
 async fn bridge_forwards_core_events_to_listener() {
-    let seen = Arc::new(Mutex::new(Vec::new()));
+    let seen: Arc<Mutex<Vec<TransferEvent>>> = Arc::new(Mutex::new(Vec::new()));
     let listener: Arc<dyn TransferListener> = Arc::new(Collector(seen.clone()));
     let (sink, handle) = transfer_ffi::spawn_event_bridge(listener);
+
+    // Push 3 distinct core event types through the sink.
     sink.send(transfer_core::TransferEvent::Phase("Connecting".into()));
+    sink.send(transfer_core::TransferEvent::Log {
+        level: transfer_core::Level::Info,
+        message: "hello".into(),
+    });
+    sink.send(transfer_core::TransferEvent::TableCounted {
+        table: "t".into(),
+        rows: 42,
+    });
+
     drop(sink); // close channel so the bridge task ends
     handle.await.unwrap();
-    assert_eq!(seen.lock().unwrap().as_slice(), &["Connecting".to_string()]);
+
+    let events = seen.lock().unwrap();
+    assert_eq!(events.len(), 3, "expected exactly 3 events in order");
+
+    // Assert first event: Phase with correct name
+    match &events[0] {
+        TransferEvent::Phase { name } => assert_eq!(name, "Connecting"),
+        _ => panic!("event[0]: expected Phase {{ name: \"Connecting\" }}"),
+    }
+
+    // Assert second event: Log with correct message
+    match &events[1] {
+        TransferEvent::Log { message, .. } => assert_eq!(message, "hello"),
+        _ => panic!("event[1]: expected Log {{ message: \"hello\" }}"),
+    }
+
+    // Assert third event: TableCounted with correct table and rows
+    match &events[2] {
+        TransferEvent::TableCounted { table, rows } => {
+            assert_eq!(table, "t");
+            assert_eq!(*rows, 42);
+        }
+        _ => panic!("event[2]: expected TableCounted {{ table: \"t\", rows: 42 }}"),
+    }
 }
 
 #[test]
