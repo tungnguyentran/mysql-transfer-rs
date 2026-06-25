@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum AppSection: String, CaseIterable, Identifiable {
     case connections = "Connections", options = "Options", tables = "Tables",
@@ -17,6 +18,10 @@ struct RootView: View {
     @State private var selection: AppSection? = .connections
     @State private var config = TransferConfigModel()
     @State private var engine = EngineService()
+
+    @State private var importing = false
+    @State private var exporting = false
+    @State private var ioError: String?
 
     var body: some View {
         NavigationSplitView {
@@ -41,5 +46,23 @@ struct RootView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .toolbar {
+            ToolbarItem { Button("Load") { importing = true } }
+            ToolbarItem { Button("Save") { exporting = true } }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.yaml]) { result in
+            if case .success(let url) = result {
+                do { try ConfigYaml.load(url, into: config) } catch { ioError = "\(error)" }
+            }
+        }
+        .fileExporter(
+            isPresented: $exporting,
+            document: YamlDocument(config: config),
+            contentType: .yaml,
+            defaultFilename: "config"
+        ) { _ in }
+        .alert("Config error", isPresented: .constant(ioError != nil)) {
+            Button("OK") { ioError = nil }
+        } message: { Text(ioError ?? "") }
     }
 }

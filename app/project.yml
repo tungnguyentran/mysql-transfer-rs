@@ -6,6 +6,11 @@ options:
   generateEmptyDirectories: true
   xcodeVersion: "16"
 
+packages:
+  Yams:
+    url: https://github.com/jpsim/Yams.git
+    from: 5.0.0
+
 targets:
   MySQLTransfer:
     type: application
@@ -18,6 +23,7 @@ targets:
     dependencies:
       - framework: ../bindings/swift/MySQLTransfer.xcframework
         embed: false
+      - package: Yams
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mysqltransfer.app
@@ -38,6 +44,7 @@ targets:
       - path: Tests
     dependencies:
       - target: MySQLTransfer
+      - package: Yams
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mysqltransfer.tests
