@@ -8,6 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		2003D50C9C9B7DE2A386C005 /* MySQLTransferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E08D3E914A550D6E509BAF /* MySQLTransferTests.swift */; };
+		29620D3B9C57F324E733877D /* TransferConfigModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */; };
+		8795E9B12A3DBC96F544ABC9 /* ConfigMappingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */; };
+		91E21AAB13FA1CB7C5357E12 /* ConnectionFormModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */; };
+		98D2DA86CC1EA4936B100F9A /* ConfigMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4727E0F4EEAA283B47F2F31 /* ConfigMapping.swift */; };
 		9AAADBAED06F798CA24225B1 /* transfer_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5949ECD3E18802FD6A5D9B3A /* transfer_ffi.swift */; };
 		AAB020C6AF026885511B1C5C /* MySQLTransferApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13D8707A3342F276EFAF730 /* MySQLTransferApp.swift */; };
 		B387F4E317AB2EA4E6D84FB6 /* MySQLTransfer.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6FDFDCE6412364F45BE32AD /* MySQLTransfer.xcframework */; };
@@ -25,12 +29,16 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionFormModel.swift; sourceTree = "<group>"; };
 		46163FA1B3058AEF3F9C9FBD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferConfigModel.swift; sourceTree = "<group>"; };
 		5949ECD3E18802FD6A5D9B3A /* transfer_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = transfer_ffi.swift; path = ../bindings/swift/transfer_ffi.swift; sourceTree = "<group>"; };
 		8B054FD88CAA34698FF87BFB /* MySQLTransfer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MySQLTransfer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4727E0F4EEAA283B47F2F31 /* ConfigMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigMapping.swift; sourceTree = "<group>"; };
 		B6FDFDCE6412364F45BE32AD /* MySQLTransfer.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = MySQLTransfer.xcframework; path = ../bindings/swift/MySQLTransfer.xcframework; sourceTree = "<group>"; };
 		C13D8707A3342F276EFAF730 /* MySQLTransferApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySQLTransferApp.swift; sourceTree = "<group>"; };
 		C2C3ECA2C7DE201682231495 /* MySQLTransferTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MySQLTransferTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigMappingTests.swift; sourceTree = "<group>"; };
 		F0E08D3E914A550D6E509BAF /* MySQLTransferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySQLTransferTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -84,14 +92,24 @@
 			isa = PBXGroup;
 			children = (
 				F0E08D3E914A550D6E509BAF /* MySQLTransferTests.swift */,
+				BD066BF994D0570EDF7840BE /* MySQLTransferTests */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		BD066BF994D0570EDF7840BE /* MySQLTransferTests */ = {
+			isa = PBXGroup;
+			children = (
+				F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */,
+			);
+			path = MySQLTransferTests;
 			sourceTree = "<group>";
 		};
 		C3E869A3476559E0F939D78E /* Sources */ = {
 			isa = PBXGroup;
 			children = (
 				8E34657FB60AFD45EB367650 /* App */,
+				FB813F2C53F4E918C1B1D580 /* Models */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -105,6 +123,16 @@
 				22A011AD65016A29376FB179 /* Frameworks */,
 				A192CAC75C0D8C5526499C25 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		FB813F2C53F4E918C1B1D580 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B4727E0F4EEAA283B47F2F31 /* ConfigMapping.swift */,
+				3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */,
+				52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -188,6 +216,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8795E9B12A3DBC96F544ABC9 /* ConfigMappingTests.swift in Sources */,
 				2003D50C9C9B7DE2A386C005 /* MySQLTransferTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -196,8 +225,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				98D2DA86CC1EA4936B100F9A /* ConfigMapping.swift in Sources */,
+				91E21AAB13FA1CB7C5357E12 /* ConnectionFormModel.swift in Sources */,
 				AAB020C6AF026885511B1C5C /* MySQLTransferApp.swift in Sources */,
 				EF19435DC58FE109EB631876 /* RootView.swift in Sources */,
+				29620D3B9C57F324E733877D /* TransferConfigModel.swift in Sources */,
 				9AAADBAED06F798CA24225B1 /* transfer_ffi.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -219,6 +251,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -409,6 +442,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
