@@ -34,8 +34,10 @@ struct RootView: View {
                 TablesView(config: config, engine: engine)
             case .transfer:
                 TransferView(config: config, engine: engine)
-            default:
-                Text("\(selection?.rawValue ?? "Select a section")")
+            case .diff:
+                DiffView(config: config, engine: engine)
+            case .none:
+                Text("Select a section")
                     .foregroundStyle(.secondary)
             }
         }

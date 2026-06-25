@@ -27,10 +27,13 @@
 		AD72262B698775532606A3D8 /* TransferProgressModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C14BABAA7291C2182272E815 /* TransferProgressModelTests.swift */; };
 		AD7AEBEF449D9167B01A07E6 /* TableSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8911159E4ACF16EDFDAEB02B /* TableSelectionTests.swift */; };
 		B387F4E317AB2EA4E6D84FB6 /* MySQLTransfer.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6FDFDCE6412364F45BE32AD /* MySQLTransfer.xcframework */; };
+		C5E63A1897896ADC9248F598 /* DiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8268FDF5A2D343D1817222FE /* DiffView.swift */; };
 		CCBAC6784EE2CFCDD5A8FCCD /* OptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233224D396FE4B5C1AD68039 /* OptionsView.swift */; };
 		CDC637948B56DD2C3B11AA72 /* TransferRunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E898CA36DB6A7887FDD0E12B /* TransferRunnerTests.swift */; };
 		E94A4628F36F4F133E566704 /* TransferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD0884676CCCB395EF60AC8 /* TransferView.swift */; };
 		EF19435DC58FE109EB631876 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46163FA1B3058AEF3F9C9FBD /* RootView.swift */; };
+		F4E8270D8B5187E9381081A8 /* DiffModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AFF5D0C9B34BF7DAB0A8BBF /* DiffModelTests.swift */; };
+		FD99FC74AD3DD0EE719EADCA /* DiffModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F49D97D0EED71A89578F4C51 /* DiffModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,10 +60,12 @@
 		46163FA1B3058AEF3F9C9FBD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferConfigModel.swift; sourceTree = "<group>"; };
 		5949ECD3E18802FD6A5D9B3A /* transfer_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = transfer_ffi.swift; path = ../bindings/swift/transfer_ffi.swift; sourceTree = "<group>"; };
+		8268FDF5A2D343D1817222FE /* DiffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffView.swift; sourceTree = "<group>"; };
 		83C7784BFEC76D0502A254FC /* OptionsBindingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsBindingTests.swift; sourceTree = "<group>"; };
 		8911159E4ACF16EDFDAEB02B /* TableSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableSelectionTests.swift; sourceTree = "<group>"; };
 		8B054FD88CAA34698FF87BFB /* MySQLTransfer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MySQLTransfer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		92DFF47E1F0841456CA39653 /* TransferProgressModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferProgressModel.swift; sourceTree = "<group>"; };
+		9AFF5D0C9B34BF7DAB0A8BBF /* DiffModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffModelTests.swift; sourceTree = "<group>"; };
 		B4727E0F4EEAA283B47F2F31 /* ConfigMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigMapping.swift; sourceTree = "<group>"; };
 		B6FDFDCE6412364F45BE32AD /* MySQLTransfer.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = MySQLTransfer.xcframework; path = ../bindings/swift/MySQLTransfer.xcframework; sourceTree = "<group>"; };
 		C13D8707A3342F276EFAF730 /* MySQLTransferApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySQLTransferApp.swift; sourceTree = "<group>"; };
@@ -70,6 +75,7 @@
 		E898CA36DB6A7887FDD0E12B /* TransferRunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRunnerTests.swift; sourceTree = "<group>"; };
 		F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigMappingTests.swift; sourceTree = "<group>"; };
 		F0E08D3E914A550D6E509BAF /* MySQLTransferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySQLTransferTests.swift; sourceTree = "<group>"; };
+		F49D97D0EED71A89578F4C51 /* DiffModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -141,6 +147,7 @@
 			children = (
 				F005945710A28D7B84BEBDAD /* ConfigMappingTests.swift */,
 				00839077A222E364CD8AD23A /* ConnectionsViewModelTests.swift */,
+				9AFF5D0C9B34BF7DAB0A8BBF /* DiffModelTests.swift */,
 				1C23A0947143FBD2ACB74E9A /* EngineServiceTests.swift */,
 				408C8C99CF2C3F984FAFF738 /* InspectModelTests.swift */,
 				83C7784BFEC76D0502A254FC /* OptionsBindingTests.swift */,
@@ -177,6 +184,7 @@
 			isa = PBXGroup;
 			children = (
 				2A97B9EC2CC210422ACF586F /* ConnectionsView.swift */,
+				8268FDF5A2D343D1817222FE /* DiffView.swift */,
 				233224D396FE4B5C1AD68039 /* OptionsView.swift */,
 				2CBC8A9894476425F83DF017 /* TablesView.swift */,
 				3DD0884676CCCB395EF60AC8 /* TransferView.swift */,
@@ -189,6 +197,7 @@
 			children = (
 				B4727E0F4EEAA283B47F2F31 /* ConfigMapping.swift */,
 				3DE64E208521FE8CB21B6C90 /* ConnectionFormModel.swift */,
+				F49D97D0EED71A89578F4C51 /* DiffModel.swift */,
 				DBCDBFA23E05C8B1DF3105CD /* InspectModel.swift */,
 				52638C7EA2C809996DBAF009 /* TransferConfigModel.swift */,
 				92DFF47E1F0841456CA39653 /* TransferProgressModel.swift */,
@@ -279,6 +288,7 @@
 			files = (
 				8795E9B12A3DBC96F544ABC9 /* ConfigMappingTests.swift in Sources */,
 				6502A1C898F415FC3D7F4FCE /* ConnectionsViewModelTests.swift in Sources */,
+				F4E8270D8B5187E9381081A8 /* DiffModelTests.swift in Sources */,
 				9C5DD65F60A374E248C2AABB /* EngineServiceTests.swift in Sources */,
 				8E9C29445010ADBD05501A38 /* InspectModelTests.swift in Sources */,
 				2003D50C9C9B7DE2A386C005 /* MySQLTransferTests.swift in Sources */,
@@ -296,6 +306,8 @@
 				98D2DA86CC1EA4936B100F9A /* ConfigMapping.swift in Sources */,
 				91E21AAB13FA1CB7C5357E12 /* ConnectionFormModel.swift in Sources */,
 				2BD1ED72A89F797463BEBB8F /* ConnectionsView.swift in Sources */,
+				FD99FC74AD3DD0EE719EADCA /* DiffModel.swift in Sources */,
+				C5E63A1897896ADC9248F598 /* DiffView.swift in Sources */,
 				967BBDBB4C641F2E9AB09187 /* EngineService.swift in Sources */,
 				51063A77563EE9087C0D7086 /* InspectModel.swift in Sources */,
 				56AD9E27DDA323C5ECA1454F /* ListenerBridge.swift in Sources */,
