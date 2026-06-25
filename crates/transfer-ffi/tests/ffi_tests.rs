@@ -81,7 +81,13 @@ async fn run_inspect_errors_cleanly_on_unreachable_host() {
         include_routines: false, include_triggers: false, dry_run: false,
     };
     let err = transfer_ffi::run_inspect(cfg).await.unwrap_err();
-    matches!(err, transfer_ffi::TransferError::MySql(_) | transfer_ffi::TransferError::Io(_));
+    assert!(
+        matches!(
+            err,
+            transfer_ffi::TransferError::MySql(_) | transfer_ffi::TransferError::Io(_)
+        ),
+        "expected a MySql or Io error from an unreachable host"
+    );
 }
 
 #[test]
