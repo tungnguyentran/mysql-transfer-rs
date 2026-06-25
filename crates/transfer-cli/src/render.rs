@@ -1,7 +1,5 @@
 //! Terminal rendering: progress bars and result tables.
 
-#![allow(dead_code)]
-
 use comfy_table::{Cell, Table};
 use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
 use std::collections::HashMap;

@@ -1,5 +1,4 @@
 //! CLI argument model (clap) and config assembly.
-#![allow(dead_code)]
 
 use clap::{Args, Parser, Subcommand};
 use std::path::{Path, PathBuf};
