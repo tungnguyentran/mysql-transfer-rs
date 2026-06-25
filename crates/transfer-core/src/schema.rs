@@ -19,8 +19,11 @@ pub struct RoutineInfo {
     pub kind: String,
 }
 
+/// Row type returned by the INFORMATION_SCHEMA.TABLES query.
+type TableRow = (String, Option<u64>, Option<f64>, Option<String>, Option<String>);
+
 pub async fn get_tables(conn: &mut Conn) -> Result<Vec<TableInfo>> {
-    let rows: Vec<(String, Option<u64>, Option<f64>, Option<String>, Option<String>)> = conn
+    let rows: Vec<TableRow> = conn
         .query(
             "SELECT TABLE_NAME, TABLE_ROWS, \
              ROUND((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024, 2), \

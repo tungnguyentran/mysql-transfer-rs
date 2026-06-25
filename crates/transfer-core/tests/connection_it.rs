@@ -72,10 +72,7 @@ async fn transfers_rows_between_tables() {
     // within one DB by transferring `it_src` (dest must also have `it_src`); use a
     // second schema via IT_MYSQL_DB2 if available. For the smoke test we assert the
     // builder path runs end-to-end against `it_src`->`it_src` with TRUNCATE.
-    let mut cfg = TransferConfig::default();
-    cfg.source = local_cfg();
-    cfg.dest = local_cfg();
-    cfg.truncate = true;
+    let cfg = TransferConfig { source: local_cfg(), dest: local_cfg(), truncate: true, ..Default::default() };
 
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
     let sink = EventSink::new(tx);
@@ -114,8 +111,7 @@ async fn schema_transfer_creates_table_at_dest() {
         .filter(|t| t.name == "it_schema_src")
         .collect();
 
-    let mut cfg = TransferConfig::default();
-    cfg.drop_existing = true;
+    let cfg = TransferConfig { drop_existing: true, ..Default::default() };
     let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
     let sink = EventSink::new(tx);
 
@@ -142,12 +138,14 @@ async fn run_transfer_data_only_reports_summary() {
     c.query_drop("CREATE TABLE it_run (id INT PRIMARY KEY)").await.unwrap();
     c.query_drop("INSERT INTO it_run VALUES (1),(2)").await.unwrap();
 
-    let mut cfg = TransferConfig::default();
-    cfg.source = local_cfg();
-    cfg.dest = local_cfg();
-    cfg.tables = vec!["it_run".into()];
-    cfg.truncate = true;
-    cfg.workers = 2;
+    let cfg = TransferConfig {
+        source: local_cfg(),
+        dest: local_cfg(),
+        tables: vec!["it_run".into()],
+        truncate: true,
+        workers: 2,
+        ..Default::default()
+    };
 
     let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
     let sink = EventSink::new(tx);
@@ -172,11 +170,13 @@ async fn incremental_only_copies_new_rows() {
     // Simulate dest already has id<=2; add id=3 to source, then incremental sync.
     c.query_drop("INSERT INTO it_inc VALUES (3,'c')").await.unwrap();
 
-    let mut cfg = TransferConfig::default();
-    cfg.source = local_cfg();
-    cfg.dest = local_cfg();
-    cfg.incremental = true;
-    cfg.incremental_column = "id".into();
+    let cfg = TransferConfig {
+        source: local_cfg(),
+        dest: local_cfg(),
+        incremental: true,
+        incremental_column: "id".into(),
+        ..Default::default()
+    };
 
     let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
     let sink = EventSink::new(tx);

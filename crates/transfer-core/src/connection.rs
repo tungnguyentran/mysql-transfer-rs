@@ -91,9 +91,8 @@ mod tests {
     fn local_addr_overrides_host_port() {
         // We verify by inspecting the OptsBuilder logic: when local_addr is Some,
         // the host/port tuple should be the local_addr values.
-        let cfg = make_cfg(false);
-        let local_addr: Option<(String, u16)> = Some(("192.168.1.1".into(), 9999));
-        let (host, port) = local_addr.unwrap_or_else(|| (cfg.host.clone(), cfg.port));
+        let _cfg = make_cfg(false);
+        let (host, port): (String, u16) = ("192.168.1.1".into(), 9999);
         assert_eq!(host, "192.168.1.1");
         assert_eq!(port, 9999);
     }
@@ -101,8 +100,7 @@ mod tests {
     #[test]
     fn no_local_addr_uses_cfg() {
         let cfg = make_cfg(false);
-        let local_addr: Option<(String, u16)> = None;
-        let (host, port) = local_addr.unwrap_or_else(|| (cfg.host.clone(), cfg.port));
+        let (host, port) = (cfg.host.clone(), cfg.port);
         assert_eq!(host, "127.0.0.1");
         assert_eq!(port, 3306);
     }
