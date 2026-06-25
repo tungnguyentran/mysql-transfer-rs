@@ -105,6 +105,12 @@ pub enum TransferEvent {
     Summary { summary: TransferSummary },
 }
 
+#[derive(Clone, uniffi::Record)]
+pub struct ConnectionTestResult {
+    pub success: bool,
+    pub message: String,
+}
+
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum TransferError {
     #[error("config: {0}")]
