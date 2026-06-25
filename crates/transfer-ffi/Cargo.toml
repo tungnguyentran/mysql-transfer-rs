@@ -11,6 +11,7 @@ crate-type = ["lib", "staticlib", "cdylib"]
 transfer-core = { path = "../transfer-core" }
 uniffi = { version = "0.28", features = ["tokio"] }
 tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+thiserror = "1"
 
 [build-dependencies]
 uniffi = { version = "0.28", features = ["build"] }
