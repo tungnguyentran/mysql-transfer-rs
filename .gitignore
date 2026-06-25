@@ -6,3 +6,6 @@ Cargo.lock.bak
 *.xcframework
 build/
 DerivedData/
+bindings/swift/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/

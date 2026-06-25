@@ -1,0 +1,19 @@
+[package]
+name = "transfer-ffi"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "transfer_ffi"
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[dependencies]
+transfer-core = { path = "../transfer-core" }
+uniffi = { version = "0.28", features = ["tokio", "cli"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+thiserror = "1"
+
+[dev-dependencies]
+uniffi = { version = "0.28", features = ["bindgen-tests"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+transfer-core = { path = "../transfer-core" }
