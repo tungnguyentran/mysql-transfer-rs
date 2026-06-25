@@ -1,0 +1,63 @@
+name: MySQLTransfer
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  bundleIdPrefix: com.mysqltransfer
+  generateEmptyDirectories: true
+  xcodeVersion: "16"
+
+targets:
+  MySQLTransfer:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Sources
+      - path: ../bindings/swift/transfer_ffi.swift
+        group: GeneratedFFI
+    dependencies:
+      - framework: ../bindings/swift/MySQLTransfer.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mysqltransfer.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: MySQLTransfer
+        INFOPLIST_KEY_NSPrincipalClass: NSApplication
+        SWIFT_VERSION: "5.0"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        OTHER_LDFLAGS: "-lc++ -liconv -lz -framework Security -framework CoreFoundation -framework SystemConfiguration -framework CoreServices"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CODE_SIGN_STYLE: Automatic
+
+  MySQLTransferTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Tests
+    dependencies:
+      - target: MySQLTransfer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mysqltransfer.tests
+        SWIFT_VERSION: "5.0"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        CODE_SIGN_STYLE: Automatic
+
+schemes:
+  MySQLTransfer:
+    build:
+      targets:
+        MySQLTransfer: all
+        MySQLTransferTests: testing
+    run:
+      config: Debug
+      targets:
+        - MySQLTransfer
+    test:
+      config: Debug
+      targets:
+        - MySQLTransferTests
+    archive:
+      config: Release
