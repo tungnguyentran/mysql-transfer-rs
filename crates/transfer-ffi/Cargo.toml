@@ -13,9 +13,6 @@ uniffi = { version = "0.28", features = ["tokio", "cli"] }
 tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
 thiserror = "1"
 
-[build-dependencies]
-uniffi = { version = "0.28", features = ["build"] }
-
 [dev-dependencies]
 uniffi = { version = "0.28", features = ["bindgen-tests"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
