@@ -66,6 +66,24 @@ fn test_connection_returns_result_for_bad_host() {
     assert!(!r.message.is_empty());
 }
 
+#[tokio::test]
+async fn run_inspect_errors_cleanly_on_unreachable_host() {
+    let conn = transfer_ffi::ConnectionConfig {
+        host: "127.0.0.1".into(), port: 1, user: "x".into(), password: "x".into(),
+        database: "x".into(), charset: "utf8mb4".into(),
+        ssh: transfer_ffi::SshConfig { enabled: false, host: "".into(), port: 22,
+            user: "".into(), password: None, key_file: None, key_password: None },
+    };
+    let cfg = transfer_ffi::TransferConfig {
+        source: conn.clone(), dest: conn, tables: vec![], exclude_tables: vec![],
+        chunk_size: 10000, workers: 4, drop_existing: false, truncate: false,
+        incremental: false, incremental_column: "".into(), include_views: false,
+        include_routines: false, include_triggers: false, dry_run: false,
+    };
+    let err = transfer_ffi::run_inspect(cfg).await.unwrap_err();
+    matches!(err, transfer_ffi::TransferError::MySql(_) | transfer_ffi::TransferError::Io(_));
+}
+
 #[test]
 fn config_roundtrips_to_core_and_back() {
     let ffi = ConnectionConfig {

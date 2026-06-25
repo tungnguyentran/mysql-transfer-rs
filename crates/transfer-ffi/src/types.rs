@@ -64,7 +64,7 @@ pub struct TransferSummary {
     pub rows_per_sec: f64,
 }
 
-#[derive(Clone, uniffi::Record)]
+#[derive(Debug, Clone, uniffi::Record)]
 pub struct TableInfo {
     pub name: String,
     pub rows: u64,
@@ -73,13 +73,13 @@ pub struct TableInfo {
     pub collation: String,
 }
 
-#[derive(Clone, uniffi::Record)]
+#[derive(Debug, Clone, uniffi::Record)]
 pub struct RoutineInfo {
     pub name: String,
     pub kind: String,
 }
 
-#[derive(Clone, uniffi::Record)]
+#[derive(Debug, Clone, uniffi::Record)]
 pub struct Inspection {
     pub tables: Vec<TableInfo>,
     pub views: Vec<String>,
