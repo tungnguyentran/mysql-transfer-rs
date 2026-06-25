@@ -1,4 +1,5 @@
 mod cli;
+mod render;
 
 use clap::Parser;
 
