@@ -75,7 +75,9 @@ impl SchemaDiff {
 }
 
 pub async fn run_inspect(cfg: &TransferConfig) -> Result<Inspection> {
-    let mut conn = connect(&cfg.source, None).await?;
+    let tunnel = open_tunnel(&cfg.source).await?;
+    let addr = tunnel.as_ref().map(|t| t.local_addr());
+    let mut conn = connect(&cfg.source, addr).await?;
     let inspection = Inspection {
         tables: get_tables(&mut conn).await?,
         views: get_views(&mut conn).await?,
@@ -83,18 +85,25 @@ pub async fn run_inspect(cfg: &TransferConfig) -> Result<Inspection> {
         triggers: get_triggers(&mut conn).await?,
     };
     conn.disconnect().await.ok();
+    drop(tunnel);
     Ok(inspection)
 }
 
 pub async fn run_diff(cfg: &TransferConfig) -> Result<SchemaDiff> {
-    let mut src = connect(&cfg.source, None).await?;
+    let src_tunnel = open_tunnel(&cfg.source).await?;
+    let src_addr = src_tunnel.as_ref().map(|t| t.local_addr());
+    let mut src = connect(&cfg.source, src_addr).await?;
     let source: Vec<String> = get_tables(&mut src).await?.into_iter().map(|t| t.name).collect();
     src.disconnect().await.ok();
 
-    let mut dst = connect(&cfg.dest, None).await?;
+    let dst_tunnel = open_tunnel(&cfg.dest).await?;
+    let dst_addr = dst_tunnel.as_ref().map(|t| t.local_addr());
+    let mut dst = connect(&cfg.dest, dst_addr).await?;
     let dest: Vec<String> = get_tables(&mut dst).await?.into_iter().map(|t| t.name).collect();
     dst.disconnect().await.ok();
 
+    drop(src_tunnel);
+    drop(dst_tunnel);
     Ok(SchemaDiff { source, dest })
 }
 
